@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BistroOS | Restaurant Management Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">BO</span>
+        <div>
+          <strong>BistroOS</strong>
+          <small>Kitchen &amp; POS Suite</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Dashboard sections">
+        <button type="button" class="nav-btn active" data-tab="orders">
+          <span>Live Orders</span>
+          <span id="activeOrdersBadge" class="nav-pill">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="menu">
+          <span>Menu &amp; Stock</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="reservations">
+          <span>Tables &amp; Bookings</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="sales">
+          <span>Sales &amp; Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="shift-status">
+          <span class="pulse-dot"></span>
+          <div>
+            <strong>Dinner Shift Active</strong>
+            <small id="liveClock">11:00 AM</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">Live Orders &amp; Kitchen Queue</h1>
+          <p id="viewSubtitle" class="muted-text">Manage incoming dine-in, takeaway, and delivery tickets in real time.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="openNewReservationBtn" class="btn btn-outline">+ Reservation</button>
+          <button type="button" id="openNewOrderBtn" class="btn btn-primary">+ New Order</button>
+        </div>
+      </header>
+
+      <!-- Global KPI Strip -->
+      <section class="kpi-grid" aria-label="Daily performance summary">
+        <div class="kpi-card">
+          <span class="kpi-label">Today's Revenue</span>
+          <strong id="kpiRevenue" class="kpi-value">₦0</strong>
+          <span class="kpi-trend positive">Paid &amp; completed tickets</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Active Orders</span>
+          <strong id="kpiActiveOrders" class="kpi-value">0</strong>
+          <span class="kpi-trend">In kitchen &amp; ready queue</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Avg. Order Value</span>
+          <strong id="kpiAov" class="kpi-value">₦0</strong>
+          <span class="kpi-trend">Across all channels</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Table Occupancy</span>
+          <strong id="kpiOccupancy" class="kpi-value">0 / 0</strong>
+          <span class="kpi-trend">Occupied or reserved</span>
+        </div>
+      </section>
+
+      <!-- VIEW 1: LIVE ORDERS -->
+      <section id="tab-orders" class="tab-panel active">
+        <div class="toolbar">
+          <div class="filter-pills" id="orderChannelFilters">
+            <button type="button" class="pill active" data-channel="all">All Channels</button>
+            <button type="button" class="pill" data-channel="Dine-In">Dine-In</button>
+            <button type="button" class="pill" data-channel="Takeaway">Takeaway</button>
+            <button type="button" class="pill" data-channel="Delivery">Delivery</button>
+          </div>
+          <input type="search" id="orderSearchInput" class="search-input" placeholder="Search ticket #, table, or guest..." />
+        </div>
+
+        <div class="kanban-board">
+          <div class="kanban-col">
+            <div class="col-header">
+              <h3>New / Pending</h3>
+              <span id="count-Pending" class="count-badge">0</span>
+            </div>
+            <div id="col-Pending" class="ticket-list"></div>
+          </div>
+
+          <div class="kanban-col">
+            <div class="col-header">
+              <h3>Preparing (Kitchen)</h3>
+              <span id="count-Preparing" class="count-badge">0</span>
+            </div>
+            <div id="col-Preparing" class="ticket-list"></div>
+          </div>
+
+          <div class="kanban-col">
+            <div class="col-header">
+              <h3>Ready for Service</h3>
+              <span id="count-Ready" class="count-badge">0</span>
+            </div>
+            <div id="col-Ready" class="ticket-list"></div>
+          </div>
+
+          <div class="kanban-col">
+            <div class="col-header">
+              <h3>Completed / Paid</h3>
+              <span id="count-Completed" class="count-badge">0</span>
+            </div>
+            <div id="col-Completed" class="ticket-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MENU & STOCK -->
+      <section id="tab-menu" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="filter-pills" id="menuCategoryFilters">
+            <button type="button" class="pill active" data-category="all">All Items</button>
+            <button type="button" class="pill" data-category="Mains & Grills">Mains &amp; Grills</button>
+            <button type="button" class="pill" data-category="Swallow & Soups">Swallow &amp; Soups</button>
+            <button type="button" class="pill" data-category="Starters & Sides">Starters &amp; Sides</button>
+            <button type="button" class="pill" data-category="Drinks">Drinks</button>
+          </div>
+          <button type="button" id="openNewMenuBtn" class="btn btn-accent">+ Add Dish</button>
+        </div>
+
+        <div class="card-surface">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Dish Name</th>
+                  <th>Category</th>
+                  <th>Prep Time</th>
+                  <th>Cost Price</th>
+                  <th>Selling Price</th>
+                  <th>Margin</th>
+                  <th>Availability</th>
+                </tr>
+              </thead>
+              <tbody id="menuTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TABLES & RESERVATIONS -->
+      <section id="tab-reservations" class="tab-panel hidden">
+        <div class="split-layout">
+          <div class="card-surface">
+            <div class="section-head">
+              <h3>Floor Plan (Click Table to Cycle Status)</h3>
+              <div class="legend">
+                <span class="dot-item"><i class="dot available"></i> Available</span>
+                <span class="dot-item"><i class="dot occupied"></i> Occupied</span>
+                <span class="dot-item"><i class="dot reserved"></i> Reserved</span>
+              </div>
+            </div>
+            <div id="floorGrid" class="floor-grid"></div>
+          </div>
+
+          <div class="card-surface">
+            <div class="section-head">
+              <h3>Upcoming Reservations</h3>
+            </div>
+            <div id="reservationList" class="reservation-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SALES & REPORTS -->
+      <section id="tab-sales" class="tab-panel hidden">
+        <div class="sales-grid">
+          <div class="card-surface">
+            <h3>Revenue by Payment Method</h3>
+            <p class="muted-text" style="margin-bottom:1.25rem">End-of-shift cashier reconciliation</p>
+            <div id="paymentBreakdown" class="bar-group"></div>
+          </div>
+
+          <div class="card-surface">
+            <h3>Revenue by Order Channel</h3>
+            <p class="muted-text" style="margin-bottom:1.25rem">Dine-in vs. Takeaway vs. Delivery</p>
+            <div id="channelBreakdown" class="bar-group"></div>
+          </div>
+        </div>
+
+        <div class="card-surface" style="margin-top:1.5rem">
+          <h3>Top Performing Menu Items</h3>
+          <div class="table-responsive" style="margin-top:1rem">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Units Sold</th>
+                  <th>Gross Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="topItemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div id="appModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalHeading">Modal Title</h3>
+        <button type="button" id="closeModalBtn" class="close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
